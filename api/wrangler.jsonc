@@ -5,7 +5,8 @@
   "workers_dev": true,
   // Canonical public URL, used for every absolute link. logos.abdoul.dev is a
   // proxy in front of this Worker; the workers.dev URL keeps working.
-  "vars": { "PUBLIC_URL": "https://logos.abdoul.dev" },
+  // INDEXNOW_KEY is public by design: search engines fetch /<key>.txt.
+  "vars": { "PUBLIC_URL": "https://logos.abdoul.dev", "INDEXNOW_KEY": "524f1e419f7d84f31801bf1ff78473a6" },
   "assets": {
     // Built by `npm run build` from the upstream repository (gitignored).
     "directory": "./public",

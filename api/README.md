@@ -27,6 +27,10 @@ curl 'https://logos.abdoul.dev/search?q=gogle&limit=3'
 | `GET /api` | JSON summary. `GET /` returns it too for other clients (`curl`, `Accept: application/json`) |
 | `GET /openapi.json` | OpenAPI 3.1 spec |
 | `POST /mcp` | Remote MCP server, see [below](#mcp-server) |
+| `GET /brand/{slug}` | HTML page for one brand: logo variants, copy and download |
+| `GET /brands.html` | HTML index of every brand |
+| `GET /robots.txt`, `/sitemap.xml`, `/llms.txt` | Crawler and LLM discovery files |
+| `GET /.well-known/mcp.json` | MCP server card (same content as `server.json`) |
 
 ### `GET /search`
 
@@ -225,6 +229,8 @@ npx wrangler deploy  # or: npm run deploy (build + deploy)
 - `src/brands.json` and `public/logos/` are generated and gitignored. Rebuild after every change to `logos/`.
 - `LOGOS_REPO=/path/to/checkout npm run build` reads another checkout.
 - `PUBLIC_URL` in `wrangler.jsonc` (`vars`) is the canonical URL. Every absolute link is built from it (docs, OpenAPI `servers`, logo URLs in responses, `redirect=1`), never from the `Host` header, so the API gives the same answers behind a proxy. Without it, the request's origin is used. The docs page itself only calls same-origin paths.
+- Only `PUBLIC_URL` is meant to be indexed. A request is canonical when its host, its `X-Forwarded-Host` or the presence of `X-Vercel-Id` (the logos.abdoul.dev proxy) says so. Any other hostname (workers.dev) gets `X-Robots-Tag: noindex` and a `Link: rel="canonical"` header.
+- `INDEXNOW_KEY` is served at `/<key>.txt` for IndexNow (Bing, Yandex). It is public by design.
 - Deploying needs a Cloudflare account logged in with `npx wrangler login`. The Worker name and the static assets setup are in `wrangler.jsonc`.
 - With all 15k files, local `wrangler dev` (4.71) can fail to start workerd (`spawn EBADF`). To test locally, point a copy of `wrangler.jsonc` at a subset of `public/`.
 
@@ -236,6 +242,8 @@ The source files are:
 | `src/search.js` | Normalisation, edit distance, exact and fuzzy search |
 | `src/docs.js` | HTML documentation page |
 | `src/openapi.js` | OpenAPI 3.1 document |
+| `src/seo.js` | Meta and JSON-LD tags, robots, sitemap, llms.txt, brand pages |
+| `public/og.png` | Social preview image |
 | `src/mcp.js` | Remote MCP server (JSON-RPC over Streamable HTTP) |
 | `server.json` | Entry for the official MCP Registry |
 | `scripts/build.mjs` | Index and assets builder |

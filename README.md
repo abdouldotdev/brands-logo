@@ -25,6 +25,14 @@
 
 ## 🔎 Logodex, the search API
 
+<p>
+  <a href="https://logos.abdoul.dev"><img alt="Logodex" src="https://img.shields.io/badge/Logodex-logos.abdoul.dev-3446d4?style=flat-square" /></a>
+  <a href="https://logos.abdoul.dev/openapi.json"><img alt="OpenAPI 3.1" src="https://img.shields.io/badge/OpenAPI-3.1-6ba539?style=flat-square&logo=openapiinitiative&logoColor=white" /></a>
+  <a href="https://logos.abdoul.dev/docs#mcp"><img alt="MCP server" src="https://img.shields.io/badge/MCP-Streamable_HTTP-111827?style=flat-square" /></a>
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white" />
+  <img alt="No API key" src="https://img.shields.io/badge/auth-none-22c55e?style=flat-square" />
+</p>
+
 This fork adds Logodex, a public HTTP API to search the collection and fetch any logo. It is free, needs no key, and has open CORS.
 
 - **Live API:** https://logos.abdoul.dev

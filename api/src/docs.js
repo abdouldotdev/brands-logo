@@ -1,4 +1,5 @@
 // Human-readable documentation, served at GET / and GET /docs.
+import { headTags, siteJsonLd } from "./seo.js";
 export const CODE_URL = "https://github.com/abdouldotdev/brands-logo/tree/master/api";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -40,9 +41,13 @@ export function docsHtml(origin, { source, brands, files }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logodex — brand logo search API</title>
-<link rel="canonical" href="${o}/docs">
-<meta name="description" content="Search and serve ${brands} brand logos (SVG) over a public HTTP API.">
+${headTags({
+  base: origin,
+  path: "/",
+  title: "Logodex: brand logo search API and MCP server (SVG)",
+  description: `Search ${brands.toLocaleString("en")} brand logos by name, typo-tolerant, and copy or download the SVG. Free HTTP API and remote MCP server for AI assistants. No key.`,
+  jsonLd: siteJsonLd(origin, brands),
+})}
 <style>
   :root { --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e6; --bg:#fff; --soft:#f6f6f8; --accent:#3446d4; }
   @media (prefers-color-scheme: dark) { :root { --fg:#ececf1; --muted:#a0a0aa; --line:#2c2c33; --bg:#141418; --soft:#1d1d23; --accent:#8a97ff; } }
@@ -97,6 +102,7 @@ export function docsHtml(origin, { source, brands, files }) {
   <a href="${o}/api">JSON summary</a>
   <a href="${esc(CODE_URL)}">Source code</a>
   <a href="#mcp">MCP server</a>
+  <a href="/brands.html">All brands</a>
   <a href="https://github.com/${esc(source.repo)}">Logo collection by Rakibul Ism</a>
 </div>
 
@@ -220,7 +226,7 @@ if (exact.ok) {
 <h2>Credits</h2>
 <p>The logos come from <a href="https://github.com/rakibulism/brands-logo">brands-logo</a>, the collection put together by <strong>Rakibul Ism</strong> (<a href="https://github.com/rakibulism">GitHub</a> · <a href="https://rakibulism.space">rakibulism.space</a>). This API indexes it unchanged. The API, its search and the MCP server are built by <a href="https://laforgestudios.com">Laforge Studio</a>.</p>
 
-<h2>Licence</h2>
+<h2 id="licence">Licence</h2>
 <p>The logo collection, <a href="https://github.com/${esc(source.repo)}">${esc(source.repo)}</a>, is MIT licensed for its code. Its licence states that the logo files are <strong>not</strong> covered: every logo is a trademark or copyrighted work of its owner, provided for identification only, with no right of use granted and no endorsement implied. This API serves them unchanged. Check each brand's guidelines before using a logo.</p>
 <footer>
   <span>Brought to you by <a href="https://laforgestudios.com"><strong>Laforge Studio</strong></a> · logos by <a href="https://github.com/rakibulism">Rakibul Ism</a></span>

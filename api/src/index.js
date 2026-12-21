@@ -3,6 +3,7 @@ import { BrandIndex } from "./search.js";
 import { docsHtml, CODE_URL } from "./docs.js";
 import { openapi } from "./openapi.js";
 import { handleMcp } from "./mcp.js";
+import { robotsTxt, sitemapXml, llmsTxt, mcpServerCard, brandPage, brandsIndexPage, FAVICON } from "./seo.js";
 
 const index = new BrandIndex(data);
 const MAX_LIMIT = 50;
@@ -127,8 +128,36 @@ async function serveLogo(request, env, url, base, slugParam) {
   return env.ASSETS.fetch(new Request(new URL(path, url.origin), { method: request.method, headers: request.headers }));
 }
 
+function text(body, type, cache = "public, max-age=3600") {
+  return new Response(body, { headers: { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": cache, ...CORS } });
+}
+
+// The canonical host is PUBLIC_URL. Behind the logos.abdoul.dev proxy the
+// Worker sees its workers.dev Host, so the forwarded host and the proxy's
+// request id count as canonical too. Anything else is a mirror: noindex.
+function isCanonical(request, url, base) {
+  const host = new URL(base).host;
+  if (url.host === host) return true;
+  const fwd = (request.headers.get("x-forwarded-host") ?? "").split(",")[0].trim();
+  return fwd === host || request.headers.has("x-vercel-id");
+}
+
+
 export default {
   async fetch(request, env) {
+    const res = await route(request, env);
+    const url = new URL(request.url);
+    const base = (env.PUBLIC_URL || url.origin).replace(/\/+$/, "");
+    if (isCanonical(request, url, base)) return res;
+    const out = new Response(res.body, res);
+    out.headers.set("X-Robots-Tag", "noindex");
+    out.headers.set("Link", `<${base}${url.pathname === "/docs" ? "/" : url.pathname}>; rel="canonical"`);
+    return out;
+  },
+};
+
+async function route(request, env) {
+  {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     const origin = url.origin;
@@ -165,6 +194,24 @@ export default {
         return html(docsHtml(base, { source: data.source, brands: index.brands.length, files: data.source.files }), { Vary: "Accept", "Cache-Control": "public, max-age=60, must-revalidate" });
       }
       return json(doc(base), 200, "public, max-age=3600", { Vary: "Accept" });
+    }
+    if (path === "/robots.txt") return text(robotsTxt(base, isCanonical(request, url, base)), "text/plain");
+    if (path === "/sitemap.xml") return text(sitemapXml(base, index, new Date().toISOString().slice(0, 10)), "application/xml");
+    if (path === "/llms.txt") return text(llmsTxt(base, index.brands.length), "text/plain");
+    if (path === "/favicon.svg") return text(FAVICON, "image/svg+xml", "public, max-age=86400");
+    if (path === "/favicon.ico") return Response.redirect(`${base}/favicon.svg`, 301);
+    if (path === "/.well-known/mcp.json" || path === "/.well-known/mcp/server-card.json") return json(mcpServerCard(base));
+    if (env.INDEXNOW_KEY && path === `/${env.INDEXNOW_KEY}.txt`) return text(env.INDEXNOW_KEY, "text/plain");
+    if (path === "/brands.html") return html(brandsIndexPage(base, index));
+    const brandRoute = path.match(/^\/brand\/([^/]+)$/);
+    if (brandRoute) {
+      const brand = index.bySlug.get(decodeURIComponent(brandRoute[1]).toLowerCase());
+      if (!brand) return error(404, "brand_not_found", "Unknown brand, see /brands.html.");
+      const related = index.fuzzy(brand.name, { limit: 9 }).map((r) => r.brand).filter((b) => b !== brand).slice(0, 8);
+      if (related.length < 8) {
+        for (const b of index.brands) if (b.category === brand.category && b !== brand && !related.includes(b) && related.length < 8) related.push(b);
+      }
+      return html(brandPage(base, brand, { categoryName: index.categoryNames.get(brand.category), related }));
     }
     if (path === "/api") return json(doc(base));
     if (path === "/openapi.json") return json(openapi(base, data.source));
@@ -213,5 +260,5 @@ export default {
     if (logo) return serveLogo(request, env, url, base, logo[1]);
 
     return error(404, "not_found", "Unknown route, see / for the list.");
-  },
-};
+  }
+}
