@@ -20,7 +20,10 @@ export function openapi(origin, source) {
       summary: "Search and serve brand logos (SVG).",
       description:
         `Exact and fuzzy search over the SVG logos of github.com/${source.repo} (commit ${source.commit.slice(0, 7)}). ` +
+        "Logo collection by Rakibul Ism (https://github.com/rakibulism/brands-logo). API by Laforge Studio. " +
+        "A remote MCP server with the same search is available at POST /mcp (Streamable HTTP). " +
         "Logos are trademarks of their respective owners and are not covered by the repository's MIT licence.",
+      contact: { name: "Laforge Studio", url: "https://laforgestudios.com" },
       license: { name: "MIT (code only, not the logos)", identifier: "MIT" },
     },
     servers: [{ url: origin }],

@@ -2,6 +2,7 @@ import data from "./brands.json";
 import { BrandIndex } from "./search.js";
 import { docsHtml, CODE_URL } from "./docs.js";
 import { openapi } from "./openapi.js";
+import { handleMcp } from "./mcp.js";
 
 const index = new BrandIndex(data);
 const MAX_LIMIT = 50;
@@ -9,8 +10,9 @@ const MAX_PER_PAGE = 500;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "*",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, Mcp-Protocol-Version",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -69,8 +71,13 @@ function doc(origin) {
     name: "brands-logo-api",
     description: "Search and serve brand logos (SVG) from github.com/rakibulism/brands-logo.",
     source: data.source,
+    credits: {
+      logos: "Rakibul Ism, https://github.com/rakibulism/brands-logo (https://rakibulism.space)",
+      api: "Laforge Studio, https://laforgestudios.com",
+    },
     brands: index.brands.length,
     docs: `${origin}/docs`,
+    mcp: `${origin}/mcp`,
     openapi: `${origin}/openapi.json`,
     code: CODE_URL,
     routes: {
@@ -84,6 +91,7 @@ function doc(origin) {
       "GET /docs": "HTML documentation (also GET / from a browser).",
       "GET /openapi.json": "OpenAPI 3.1 spec.",
       "GET /api": "this summary (also GET / with Accept: application/json).",
+      "POST /mcp": "remote MCP server (Streamable HTTP, stateless). Tools: search_logos, get_logo, list_brands.",
     },
     examples: [`${origin}/search?q=gogle`, `${origin}/search?q=Microsoft&mode=exact`, `${origin}/logo/github?variant=wordmark`],
     notice:
@@ -122,23 +130,42 @@ async function serveLogo(request, env, url, slugParam) {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return error(405, "method_not_allowed", "Only GET, HEAD and OPTIONS are supported.");
-    }
-
     const url = new URL(request.url);
     const origin = url.origin;
+    // Canonical URL shown in the docs and the OpenAPI servers list. API
+    // responses keep the request's origin, so every hostname stays usable.
+    const base = env.PUBLIC_URL || origin;
     const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    if (path === "/mcp") {
+      return handleMcp(
+        request,
+        {
+          index,
+          serialize: (brand) => serialize(brand, origin),
+          svg: async (brand, variant) => {
+            const res = await env.ASSETS.fetch(new Request(new URL(`/logos/${file(brand, variant)}`, origin)));
+            if (!res.ok) throw new Error(`asset ${res.status}`);
+            return res.text();
+          },
+        },
+        CORS,
+      );
+    }
+
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return error(405, "method_not_allowed", "Only GET, HEAD and OPTIONS are supported (POST on /mcp).");
+    }
 
     if (path === "/" || path === "/docs") {
       const wantsHtml = (request.headers.get("Accept") ?? "").includes("text/html");
       if (path === "/docs" || wantsHtml) {
-        return html(docsHtml(origin, { source: data.source, brands: index.brands.length, files: data.source.files }), { Vary: "Accept" });
+        return html(docsHtml(base, { source: data.source, brands: index.brands.length, files: data.source.files }), { Vary: "Accept" });
       }
-      return json(doc(origin), 200, "public, max-age=3600", { Vary: "Accept" });
+      return json(doc(base), 200, "public, max-age=3600", { Vary: "Accept" });
     }
-    if (path === "/api") return json(doc(origin));
-    if (path === "/openapi.json") return json(openapi(origin, data.source));
+    if (path === "/api") return json(doc(base));
+    if (path === "/openapi.json") return json(openapi(base, data.source));
 
     if (path === "/search") {
       const q = (url.searchParams.get("q") ?? "").trim();

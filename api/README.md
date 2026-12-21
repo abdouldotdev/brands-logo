@@ -6,6 +6,9 @@ the SVG files. It runs on Cloudflare Workers. CORS is open and no key is needed.
 - Live API: https://brands-logo-api.appbiz-studio.workers.dev
 - HTML docs: https://brands-logo-api.appbiz-studio.workers.dev/docs
 - OpenAPI 3.1: https://brands-logo-api.appbiz-studio.workers.dev/openapi.json
+- MCP server (Streamable HTTP): https://brands-logo-api.appbiz-studio.workers.dev/mcp
+
+Logos collected by [Rakibul Ism](https://github.com/rakibulism) ([rakibulism/brands-logo](https://github.com/rakibulism/brands-logo), [rakibulism.space](https://rakibulism.space)). API by [Laforge Studio](https://laforgestudios.com).
 
 ```sh
 curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=gogle&limit=3'
@@ -23,6 +26,7 @@ curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=gogle&limit=3'
 | `GET /docs` | HTML documentation. `GET /` returns it too when the client accepts `text/html` (a browser) |
 | `GET /api` | JSON summary. `GET /` returns it too for other clients (`curl`, `Accept: application/json`) |
 | `GET /openapi.json` | OpenAPI 3.1 spec |
+| `POST /mcp` | Remote MCP server, see [below](#mcp-server) |
 
 ### `GET /search`
 
@@ -126,6 +130,58 @@ if (exact.ok) {
 <img src="https://brands-logo-api.appbiz-studio.workers.dev/logo/stripe" alt="Stripe" width="32" height="32">
 ```
 
+## MCP server
+
+The same search is exposed to AI assistants as a remote [Model Context Protocol](https://modelcontextprotocol.io)
+server at `https://brands-logo-api.appbiz-studio.workers.dev/mcp`. Transport: Streamable HTTP, stateless (each `POST` gets one JSON
+response, there is no session and no SSE stream; `GET` answers 405). No key.
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `search_logos` | `query` (required), `mode` (`fuzzy` or `exact`), `limit` (1 to 50), `category` | Ranked brands with `score` and `match`, as `/search` |
+| `get_logo` | `slug` (required), `variant` (`icon` or `wordmark`) | Metadata and URL, then the SVG markup as a second text block |
+| `list_brands` | `page`, `per_page` (1 to 200), `category` | An alphabetical page of brands |
+
+Tool results carry both a text block and `structuredContent`. Bad arguments (unknown brand, unknown category)
+come back as a tool result with `isError: true`, so the model can read the message and retry.
+
+**Claude Code**
+
+```sh
+claude mcp add --transport http brands-logo https://brands-logo-api.appbiz-studio.workers.dev/mcp
+```
+
+**Claude Desktop / claude.ai**: Settings → Connectors → *Add custom connector*, URL `https://brands-logo-api.appbiz-studio.workers.dev/mcp`.
+Older Desktop builds without custom connectors can go through `mcp-remote` in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "brands-logo": { "command": "npx", "args": ["-y", "mcp-remote", "https://brands-logo-api.appbiz-studio.workers.dev/mcp"] }
+  }
+}
+```
+
+**Cursor**: `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+
+```json
+{
+  "mcpServers": {
+    "brands-logo": { "url": "https://brands-logo-api.appbiz-studio.workers.dev/mcp" }
+  }
+}
+```
+
+**VS Code**: `code --add-mcp '{"name":"brands-logo","type":"http","url":"https://brands-logo-api.appbiz-studio.workers.dev/mcp"}'`
+
+**Test it**
+
+```sh
+npx @modelcontextprotocol/inspector --cli https://brands-logo-api.appbiz-studio.workers.dev/mcp --transport http --method tools/list
+npx @modelcontextprotocol/inspector --cli https://brands-logo-api.appbiz-studio.workers.dev/mcp --transport http \
+  --method tools/call --tool-name search_logos --tool-arg query=gogle --tool-arg limit=3
+```
+
 ## How the search ranks
 
 The query and every brand name are normalised first:
@@ -162,12 +218,13 @@ The whole index, about 13k brands, is bundled into the Worker as JSON. There is 
 ```sh
 cd api
 npm run build        # reads ../logos and ../assets/logos.json, writes src/brands.json and public/logos/
-npm test             # search engine unit tests (needs the build)
+npm test             # search engine and MCP unit tests (needs the build)
 npx wrangler deploy  # or: npm run deploy (build + deploy)
 ```
 
 - `src/brands.json` and `public/logos/` are generated and gitignored. Rebuild after every change to `logos/`.
 - `LOGOS_REPO=/path/to/checkout npm run build` reads another checkout.
+- `PUBLIC_URL` in `wrangler.jsonc` (`vars`) sets the canonical URL shown in the docs and the OpenAPI `servers`. Without it, the request's origin is used. API responses always use the request's origin.
 - Deploying needs a Cloudflare account logged in with `npx wrangler login`. The Worker name and the static assets setup are in `wrangler.jsonc`.
 - With all 15k files, local `wrangler dev` (4.71) can fail to start workerd (`spawn EBADF`). To test locally, point a copy of `wrangler.jsonc` at a subset of `public/`.
 
@@ -179,8 +236,16 @@ The source files are:
 | `src/search.js` | Normalisation, edit distance, exact and fuzzy search |
 | `src/docs.js` | HTML documentation page |
 | `src/openapi.js` | OpenAPI 3.1 document |
+| `src/mcp.js` | Remote MCP server (JSON-RPC over Streamable HTTP) |
+| `server.json` | Entry for the official MCP Registry |
 | `scripts/build.mjs` | Index and assets builder |
 | `public/_headers` | CORS, cache and CSP headers for the SVG files |
+
+## Credits
+
+The logo collection is the work of **Rakibul Ism**: [github.com/rakibulism](https://github.com/rakibulism),
+[rakibulism.space](https://rakibulism.space), repository [rakibulism/brands-logo](https://github.com/rakibulism/brands-logo).
+This API indexes it unchanged.
 
 ## Licence
 
@@ -192,3 +257,7 @@ using a logo.
 
 Each SVG comes from a third party, so it is served with a sandboxing
 `Content-Security-Policy` that keeps any embedded script from running on the API's origin.
+
+---
+
+Brought to you by [Laforge Studio](https://laforgestudios.com).
