@@ -1,0 +1,12 @@
+{
+  "name": "brands-logo-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npm run build && npx wrangler deploy",
+    "test": "node --test test/*.test.mjs"
+  }
+}

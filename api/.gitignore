@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.upstream/
+.dev.vars
+.env*
+public/logos/
+src/brands.json

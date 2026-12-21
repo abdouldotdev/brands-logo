@@ -23,6 +23,22 @@
 
 </div>
 
+## 🔎 Search API
+
+This fork adds a public HTTP API to search the collection and fetch any logo. It is free, needs no key, and has open CORS.
+
+- **Live API:** https://brands-logo-api.appbiz-studio.workers.dev
+- **Docs:** https://brands-logo-api.appbiz-studio.workers.dev/docs
+- **OpenAPI 3.1:** https://brands-logo-api.appbiz-studio.workers.dev/openapi.json
+
+```sh
+curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=gogle&limit=3'    # fuzzy, typo-tolerant
+curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=GitHub&mode=exact'
+curl 'https://brands-logo-api.appbiz-studio.workers.dev/logo/github?variant=wordmark' # the SVG itself
+```
+
+The code, the build of the index and the deploy steps are in [`api/`](api/README.md).
+
 ---
 
 ## 🚀 Quick start

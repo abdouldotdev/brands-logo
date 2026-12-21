@@ -1,0 +1,188 @@
+import data from "./brands.json";
+import { BrandIndex } from "./search.js";
+import { docsHtml, CODE_URL } from "./docs.js";
+import { openapi } from "./openapi.js";
+
+const index = new BrandIndex(data);
+const MAX_LIMIT = 50;
+const MAX_PER_PAGE = 500;
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Headers": "*",
+  "Access-Control-Max-Age": "86400",
+};
+
+function json(body, status = 200, cache = "public, max-age=3600", extra = {}) {
+  return new Response(JSON.stringify(body, null, 2), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cache, ...CORS, ...extra },
+  });
+}
+
+function html(body, extra = {}) {
+  return new Response(body, {
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600", ...CORS, ...extra },
+  });
+}
+
+const error = (status, code, message, extra = {}) =>
+  json({ error: { status, code, message, ...extra } }, status, "public, max-age=60");
+
+function intParam(url, name, fallback, min, max) {
+  const raw = url.searchParams.get(name);
+  if (raw === null || raw === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n)) return NaN;
+  return Math.min(Math.max(n, min), max);
+}
+
+function file(brand, variant) {
+  return `${brand.slug}${variant === "wordmark" ? "-wordmark" : ""}.svg`;
+}
+
+function serialize(brand, origin) {
+  const variants = {};
+  for (const v of ["icon", "wordmark"]) {
+    if (!brand[v]) continue;
+    const f = file(brand, v);
+    variants[v] = {
+      format: "svg",
+      url: `${origin}/logos/${f}`,
+      file: `logos/${f}`,
+      source: `https://cdn.jsdelivr.net/gh/${data.source.repo}@${data.source.commit}/logos/${f}`,
+    };
+  }
+  return {
+    name: brand.name,
+    slug: brand.slug,
+    category: brand.category,
+    category_name: index.categoryNames.get(brand.category) ?? null,
+    logo: (variants.icon ?? variants.wordmark).url,
+    variants,
+  };
+}
+
+function doc(origin) {
+  return {
+    name: "brands-logo-api",
+    description: "Search and serve brand logos (SVG) from github.com/rakibulism/brands-logo.",
+    source: data.source,
+    brands: index.brands.length,
+    docs: `${origin}/docs`,
+    openapi: `${origin}/openapi.json`,
+    code: CODE_URL,
+    routes: {
+      "GET /search?q=<text>&mode=fuzzy|exact&limit=<1-50>&category=<key>":
+        "fuzzy (default): ranked matches with a score. exact: the one brand whose normalised name equals q, or 404.",
+      "GET /logo/<slug>?variant=icon|wordmark&redirect=1":
+        "serves the SVG (icon by default, wordmark if no icon). redirect=1 answers 302 to the static file.",
+      "GET /logos/<file>.svg": "static SVG file.",
+      "GET /brands?page=<n>&per_page=<1-500>&category=<key>": "paginated list, alphabetical.",
+      "GET /categories": "category keys and names.",
+      "GET /docs": "HTML documentation (also GET / from a browser).",
+      "GET /openapi.json": "OpenAPI 3.1 spec.",
+      "GET /api": "this summary (also GET / with Accept: application/json).",
+    },
+    examples: [`${origin}/search?q=gogle`, `${origin}/search?q=Microsoft&mode=exact`, `${origin}/logo/github?variant=wordmark`],
+    notice:
+      "Logos are trademarks of their respective owners and are not covered by the repository's MIT licence. Check each brand's guidelines before use.",
+  };
+}
+
+async function serveLogo(request, env, url, slugParam) {
+  let slug = decodeURIComponent(slugParam).replace(/\.svg$/i, "");
+  let variant = url.searchParams.get("variant");
+  if (variant && variant !== "icon" && variant !== "wordmark") {
+    return error(400, "invalid_variant", "variant must be 'icon' or 'wordmark'.");
+  }
+  if (slug.endsWith("-wordmark") && !index.bySlug.has(slug)) {
+    slug = slug.slice(0, -"-wordmark".length);
+    variant ??= "wordmark";
+  }
+  const brand = index.bySlug.get(slug) ?? index.exact(slug);
+  if (!brand) {
+    const suggestions = index.fuzzy(slug, { limit: 5 }).map((r) => r.brand.slug);
+    return error(404, "brand_not_found", `No brand matches '${slug}'.`, { suggestions });
+  }
+  variant ??= brand.icon ? "icon" : "wordmark";
+  if (!brand[variant]) {
+    return error(404, "variant_not_found", `'${brand.slug}' has no ${variant} logo.`, {
+      variants: ["icon", "wordmark"].filter((v) => brand[v]),
+    });
+  }
+  const path = `/logos/${file(brand, variant)}`;
+  if (url.searchParams.get("redirect") === "1") {
+    return new Response(null, { status: 302, headers: { Location: new URL(path, url.origin).href, "Cache-Control": "public, max-age=3600", ...CORS } });
+  }
+  return env.ASSETS.fetch(new Request(new URL(path, url.origin), { method: request.method, headers: request.headers }));
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return error(405, "method_not_allowed", "Only GET, HEAD and OPTIONS are supported.");
+    }
+
+    const url = new URL(request.url);
+    const origin = url.origin;
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    if (path === "/" || path === "/docs") {
+      const wantsHtml = (request.headers.get("Accept") ?? "").includes("text/html");
+      if (path === "/docs" || wantsHtml) {
+        return html(docsHtml(origin, { source: data.source, brands: index.brands.length, files: data.source.files }), { Vary: "Accept" });
+      }
+      return json(doc(origin), 200, "public, max-age=3600", { Vary: "Accept" });
+    }
+    if (path === "/api") return json(doc(origin));
+    if (path === "/openapi.json") return json(openapi(origin, data.source));
+
+    if (path === "/search") {
+      const q = (url.searchParams.get("q") ?? "").trim();
+      if (!q) return error(400, "missing_query", "Parameter 'q' is required.");
+      if (q.length > 100) return error(400, "query_too_long", "Parameter 'q' is limited to 100 characters.");
+      const mode = url.searchParams.get("mode") ?? "fuzzy";
+      if (mode === "exact") {
+        const brand = index.exact(q);
+        if (!brand) return error(404, "brand_not_found", `No brand named exactly '${q}'.`);
+        return json({ query: q, mode, result: serialize(brand, origin) });
+      }
+      if (mode !== "fuzzy") return error(400, "invalid_mode", "mode must be 'fuzzy' or 'exact'.");
+      const limit = intParam(url, "limit", 10, 1, MAX_LIMIT);
+      if (Number.isNaN(limit)) return error(400, "invalid_limit", "limit must be an integer.");
+      const category = url.searchParams.get("category") || undefined;
+      if (category && !index.categoryNames.has(category)) return error(400, "invalid_category", "Unknown category, see /categories.");
+      const results = index.fuzzy(q, { limit, category }).map((r) => ({
+        ...serialize(r.brand, origin),
+        score: r.score,
+        match: r.match,
+      }));
+      return json({ query: q, mode, count: results.length, results });
+    }
+
+    if (path === "/brands") {
+      const page = intParam(url, "page", 1, 1, 1e6);
+      const perPage = intParam(url, "per_page", 100, 1, MAX_PER_PAGE);
+      if (Number.isNaN(page) || Number.isNaN(perPage)) return error(400, "invalid_pagination", "page and per_page must be integers.");
+      const category = url.searchParams.get("category") || undefined;
+      if (category && !index.categoryNames.has(category)) return error(400, "invalid_category", "Unknown category, see /categories.");
+      const all = category ? index.brands.filter((b) => b.category === category) : index.brands;
+      const items = all.slice((page - 1) * perPage, page * perPage).map((b) => serialize(b, origin));
+      return json({ page, per_page: perPage, total: all.length, pages: Math.ceil(all.length / perPage), items });
+    }
+
+    if (path === "/categories") {
+      const counts = new Map();
+      for (const b of index.brands) counts.set(b.category, (counts.get(b.category) ?? 0) + 1);
+      return json(index.categories.map((c) => ({ ...c, brands: counts.get(c.key) ?? 0 })));
+    }
+
+    const logo = path.match(/^\/logo\/([^/]+)$/);
+    if (logo) return serveLogo(request, env, url, logo[1]);
+
+    return error(404, "not_found", "Unknown route, see / for the list.");
+  },
+};
