@@ -5,7 +5,7 @@
 // Spec: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
 
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_INFO = { name: "brands-logo", title: "Brands Logo", version: "1.1.0" };
+const SERVER_INFO = { name: "logodex", title: "Logodex", version: "1.1.0" };
 
 const INSTRUCTIONS =
   "Search about 13,000 brand logos (SVG) by name with search_logos (typo-tolerant), " +

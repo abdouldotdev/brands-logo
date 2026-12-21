@@ -1,17 +1,17 @@
-# Brands Logo API
+# Logodex
 
-A public HTTP API that searches the logo collection of this repository and serves
+Logodex is a public HTTP API that searches the logo collection of this repository and serves
 the SVG files. It runs on Cloudflare Workers. CORS is open and no key is needed.
 
-- Live API: https://brands-logo-api.appbiz-studio.workers.dev
-- HTML docs: https://brands-logo-api.appbiz-studio.workers.dev/docs
-- OpenAPI 3.1: https://brands-logo-api.appbiz-studio.workers.dev/openapi.json
-- MCP server (Streamable HTTP): https://brands-logo-api.appbiz-studio.workers.dev/mcp
+- Live API: https://logos.abdoul.dev
+- HTML docs: https://logos.abdoul.dev/docs
+- OpenAPI 3.1: https://logos.abdoul.dev/openapi.json
+- MCP server (Streamable HTTP): https://logos.abdoul.dev/mcp
 
 Logos collected by [Rakibul Ism](https://github.com/rakibulism) ([rakibulism/brands-logo](https://github.com/rakibulism/brands-logo), [rakibulism.space](https://rakibulism.space)). API by [Laforge Studio](https://laforgestudios.com).
 
 ```sh
-curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=gogle&limit=3'
+curl 'https://logos.abdoul.dev/search?q=gogle&limit=3'
 ```
 
 ## Routes
@@ -63,11 +63,11 @@ Every brand has the same shape:
   "slug": "google",
   "category": "cloud",
   "category_name": "Cloud, Hosting & Infrastructure",
-  "logo": "https://brands-logo-api.appbiz-studio.workers.dev/logos/google.svg",
+  "logo": "https://logos.abdoul.dev/logos/google.svg",
   "variants": {
     "icon": {
       "format": "svg",
-      "url": "https://brands-logo-api.appbiz-studio.workers.dev/logos/google.svg",
+      "url": "https://logos.abdoul.dev/logos/google.svg",
       "file": "logos/google.svg",
       "source": "https://cdn.jsdelivr.net/gh/rakibulism/brands-logo@<commit>/logos/google.svg"
     }
@@ -103,7 +103,7 @@ The error codes are:
 ## Examples
 
 ```sh
-BASE=https://brands-logo-api.appbiz-studio.workers.dev
+BASE=https://logos.abdoul.dev
 curl "$BASE/search?q=micrsoft&limit=3"          # microsoft 0.52 typo, ...
 curl "$BASE/search?q=Hugging%20Face&mode=exact"   # hugging-face
 curl "$BASE/search?q=open&category=ai"
@@ -112,7 +112,7 @@ curl "$BASE/brands?page=2&per_page=50"
 ```
 
 ```js
-const BASE = "https://brands-logo-api.appbiz-studio.workers.dev";
+const BASE = "https://logos.abdoul.dev";
 
 const res = await fetch(`${BASE}/search?q=${encodeURIComponent("gogle")}&limit=5`);
 const { results } = await res.json();
@@ -127,13 +127,13 @@ if (exact.ok) {
 ```
 
 ```html
-<img src="https://brands-logo-api.appbiz-studio.workers.dev/logo/stripe" alt="Stripe" width="32" height="32">
+<img src="https://logos.abdoul.dev/logo/stripe" alt="Stripe" width="32" height="32">
 ```
 
 ## MCP server
 
 The same search is exposed to AI assistants as a remote [Model Context Protocol](https://modelcontextprotocol.io)
-server at `https://brands-logo-api.appbiz-studio.workers.dev/mcp`. Transport: Streamable HTTP, stateless (each `POST` gets one JSON
+server at `https://logos.abdoul.dev/mcp`. Transport: Streamable HTTP, stateless (each `POST` gets one JSON
 response, there is no session and no SSE stream; `GET` answers 405). No key.
 
 | Tool | Arguments | Returns |
@@ -148,16 +148,16 @@ come back as a tool result with `isError: true`, so the model can read the messa
 **Claude Code**
 
 ```sh
-claude mcp add --transport http brands-logo https://brands-logo-api.appbiz-studio.workers.dev/mcp
+claude mcp add --transport http logodex https://logos.abdoul.dev/mcp
 ```
 
-**Claude Desktop / claude.ai**: Settings → Connectors → *Add custom connector*, URL `https://brands-logo-api.appbiz-studio.workers.dev/mcp`.
+**Claude Desktop / claude.ai**: Settings → Connectors → *Add custom connector*, URL `https://logos.abdoul.dev/mcp`.
 Older Desktop builds without custom connectors can go through `mcp-remote` in `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
-    "brands-logo": { "command": "npx", "args": ["-y", "mcp-remote", "https://brands-logo-api.appbiz-studio.workers.dev/mcp"] }
+    "logodex": { "command": "npx", "args": ["-y", "mcp-remote", "https://logos.abdoul.dev/mcp"] }
   }
 }
 ```
@@ -167,18 +167,18 @@ Older Desktop builds without custom connectors can go through `mcp-remote` in `c
 ```json
 {
   "mcpServers": {
-    "brands-logo": { "url": "https://brands-logo-api.appbiz-studio.workers.dev/mcp" }
+    "logodex": { "url": "https://logos.abdoul.dev/mcp" }
   }
 }
 ```
 
-**VS Code**: `code --add-mcp '{"name":"brands-logo","type":"http","url":"https://brands-logo-api.appbiz-studio.workers.dev/mcp"}'`
+**VS Code**: `code --add-mcp '{"name":"logodex","type":"http","url":"https://logos.abdoul.dev/mcp"}'`
 
 **Test it**
 
 ```sh
-npx @modelcontextprotocol/inspector --cli https://brands-logo-api.appbiz-studio.workers.dev/mcp --transport http --method tools/list
-npx @modelcontextprotocol/inspector --cli https://brands-logo-api.appbiz-studio.workers.dev/mcp --transport http \
+npx @modelcontextprotocol/inspector --cli https://logos.abdoul.dev/mcp --transport http --method tools/list
+npx @modelcontextprotocol/inspector --cli https://logos.abdoul.dev/mcp --transport http \
   --method tools/call --tool-name search_logos --tool-arg query=gogle --tool-arg limit=3
 ```
 
@@ -224,7 +224,7 @@ npx wrangler deploy  # or: npm run deploy (build + deploy)
 
 - `src/brands.json` and `public/logos/` are generated and gitignored. Rebuild after every change to `logos/`.
 - `LOGOS_REPO=/path/to/checkout npm run build` reads another checkout.
-- `PUBLIC_URL` in `wrangler.jsonc` (`vars`) sets the canonical URL shown in the docs and the OpenAPI `servers`. Without it, the request's origin is used. API responses always use the request's origin.
+- `PUBLIC_URL` in `wrangler.jsonc` (`vars`) is the canonical URL. Every absolute link is built from it (docs, OpenAPI `servers`, logo URLs in responses, `redirect=1`), never from the `Host` header, so the API gives the same answers behind a proxy. Without it, the request's origin is used. The docs page itself only calls same-origin paths.
 - Deploying needs a Cloudflare account logged in with `npx wrangler login`. The Worker name and the static assets setup are in `wrangler.jsonc`.
 - With all 15k files, local `wrangler dev` (4.71) can fail to start workerd (`spawn EBADF`). To test locally, point a copy of `wrangler.jsonc` at a subset of `public/`.
 

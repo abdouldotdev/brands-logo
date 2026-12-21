@@ -15,9 +15,9 @@ export function openapi(origin, source) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Brands Logo API",
+      title: "Logodex",
       version: "1.0.0",
-      summary: "Search and serve brand logos (SVG).",
+      summary: "Brand logo search API: search and serve brand logos (SVG).",
       description:
         `Exact and fuzzy search over the SVG logos of github.com/${source.repo} (commit ${source.commit.slice(0, 7)}). ` +
         "Logo collection by Rakibul Ism (https://github.com/rakibulism/brands-logo). API by Laforge Studio. " +

@@ -40,7 +40,7 @@ export function docsHtml(origin, { source, brands, files }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brands Logo API</title>
+<title>Logodex — brand logo search API</title>
 <link rel="canonical" href="${o}/docs">
 <meta name="description" content="Search and serve ${brands} brand logos (SVG) over a public HTTP API.">
 <style>
@@ -65,28 +65,22 @@ export function docsHtml(origin, { source, brands, files }) {
   .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 8px; }
   .try { display: flex; gap: 8px; margin: 24px 0 12px; }
   .try input { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
-  .try select { font: inherit; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; min-height: 20px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 10px 10px; text-align: center; font-size: 0.85rem; color: var(--fg); display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .card .brand { color: var(--fg); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; overflow-wrap: anywhere; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; min-height: 20px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px 8px; text-align: center; font-size: 0.85rem; color: var(--fg); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .card .brand { color: var(--fg); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; overflow-wrap: anywhere; width: 100%; }
   .card .brand:hover { color: var(--accent); }
-  .card img { width: 44px; height: 44px; object-fit: contain; display: block; background: #fff; border-radius: 8px; padding: 4px; }
-  .meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
-  .badge.exact { color: #137333; background: #e6f4ea; border-color: #c4e5cd; }
-  .badge.prefix, .badge.token { color: #1a4fb8; background: #e8f0fe; border-color: #c9dafc; }
-  .badge.substring { color: #7a4d00; background: #fef3e0; border-color: #f6dfb5; }
-  .badge.typo { color: #8a3b9c; background: #f6e9f9; border-color: #e7cdee; }
-  @media (prefers-color-scheme: dark) { .badge.exact, .badge.prefix, .badge.token, .badge.substring, .badge.typo { background: var(--soft); border-color: var(--line); filter: brightness(1.6); } }
-  .score { font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; opacity: 0.8; }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; width: 100%; }
-  .actions > :first-child, .actions > :nth-child(2):last-child { grid-column: 1 / -1; }
-  .btn { font: inherit; font-size: 0.75rem; min-height: 32px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--fg); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn:focus-visible, .card .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn.done { color: #137333; border-color: #137333; }
-  @media (pointer: coarse) { .btn { min-height: 40px; padding: 6px 12px; } }
+  .preview { height: 48px; width: 100%; display: flex; align-items: center; justify-content: center; }
+  .preview img { max-height: 44px; max-width: 120px; width: auto; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; padding: 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+  .seg button { font: inherit; font-size: 0.68rem; border: 0; background: none; color: var(--muted); padding: 2px 8px; border-radius: 999px; cursor: pointer; min-height: 24px; }
+  .seg button[aria-pressed="true"] { background: var(--soft); color: var(--fg); font-weight: 600; }
+  .actions { display: flex; gap: 6px; justify-content: center; }
+  .icon-btn { font: inherit; font-size: 0.72rem; height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .icon-btn svg { width: 14px; height: 14px; flex: none; }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.done { color: #137333; border-color: #137333; }
+  .icon-btn:focus-visible, .seg button:focus-visible, .card .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { .icon-btn { height: 36px; } .seg button { min-height: 30px; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
   footer strong { color: var(--fg); }
@@ -96,8 +90,8 @@ export function docsHtml(origin, { source, brands, files }) {
 </head>
 <body>
 <main>
-<h1>Brands Logo API</h1>
-<p class="lead">Search ${brands.toLocaleString("en")} brands and get their SVG logos (${files.toLocaleString("en")} files, icons and wordmarks) from a public HTTP API. Open CORS, no key.</p>
+<h1>Logodex</h1>
+<p class="lead">A brand logo search API. Search ${brands.toLocaleString("en")} brands and get their SVG logos (${files.toLocaleString("en")} files, icons and wordmarks) from a public HTTP API. Open CORS, no key.</p>
 <div class="links">
   <a href="${o}/openapi.json">OpenAPI 3.1 spec</a>
   <a href="${o}/api">JSON summary</a>
@@ -108,7 +102,6 @@ export function docsHtml(origin, { source, brands, files }) {
 
 <form class="try" id="try" onsubmit="return false">
   <input id="q" placeholder="Try a search: gogle, micrsoft, Hugging Face…" value="gogle" autocomplete="off" aria-label="Search query">
-  <select id="mode" aria-label="Mode"><option value="fuzzy">fuzzy</option><option value="exact">exact</option></select>
 </form>
 <div class="grid" id="results"></div>
 <p class="note" id="status" aria-live="polite"></p>
@@ -191,23 +184,23 @@ if (exact.ok) {
 <tr><td><code>list_brands</code></td><td><code>page</code>, <code>per_page</code> (1 to 200), <code>category</code></td><td>Alphabetical page of brands.</td></tr>
 </table>
 <h3>Claude Code</h3>
-<pre><code>claude mcp add --transport http brands-logo ${o}/mcp</code></pre>
+<pre><code>claude mcp add --transport http logodex ${o}/mcp</code></pre>
 <h3>Claude Desktop and claude.ai</h3>
-<p>Settings → Connectors → <em>Add custom connector</em>, name <code>Brands Logo</code>, URL <code>${o}/mcp</code>. With an older Desktop build that has no custom connectors, add this to <code>claude_desktop_config.json</code>:</p>
+<p>Settings → Connectors → <em>Add custom connector</em>, name <code>Logodex</code>, URL <code>${o}/mcp</code>. With an older Desktop build that has no custom connectors, add this to <code>claude_desktop_config.json</code>:</p>
 <pre><code>{
   "mcpServers": {
-    "brands-logo": { "command": "npx", "args": ["-y", "mcp-remote", "${o}/mcp"] }
+    "logodex": { "command": "npx", "args": ["-y", "mcp-remote", "${o}/mcp"] }
   }
 }</code></pre>
 <h3>Cursor</h3>
 <p>In <code>~/.cursor/mcp.json</code> (or <code>.cursor/mcp.json</code> in a project):</p>
 <pre><code>{
   "mcpServers": {
-    "brands-logo": { "url": "${o}/mcp" }
+    "logodex": { "url": "${o}/mcp" }
   }
 }</code></pre>
 <h3>VS Code</h3>
-<pre><code>code --add-mcp '{"name":"brands-logo","type":"http","url":"${o}/mcp"}'</code></pre>
+<pre><code>code --add-mcp '{"name":"logodex","type":"http","url":"${o}/mcp"}'</code></pre>
 <h3>Raw JSON-RPC</h3>
 <pre><code>curl -s ${o}/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_logos","arguments":{"query":"gogle","limit":3}}}'</code></pre>
@@ -236,11 +229,14 @@ if (exact.ok) {
 </main>
 <script>
 (() => {
-  const q = document.getElementById('q'), mode = document.getElementById('mode');
+  const q = document.getElementById('q');
   const out = document.getElementById('results'), status = document.getElementById('status');
   const announce = document.getElementById('announce');
-  // API values stay as they are; these are only display labels.
-  const LABELS = { exact: 'Exact match', prefix: 'Starts with', token: 'Word match', substring: 'Contains', typo: 'Close spelling' };
+  const ICONS = {
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>',
+  };
   let timer, seq = 0;
 
   const el = (tag, props = {}, ...children) => {
@@ -249,62 +245,89 @@ if (exact.ok) {
     return n;
   };
   const say = (text) => { announce.textContent = ''; setTimeout(() => { announce.textContent = text; }, 30); };
+  // Same-origin paths, so the page works on any hostname (custom domain, proxy, workers.dev).
+  const path = (variant) => '/' + variant.file;
 
+  const svgText = async (variant) => {
+    const res = await fetch(path(variant));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.text();
+  };
+
+  // Clipboard only, never a download.
   const copyText = async (text) => {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return; } catch {}
+    }
     const ta = el('textarea', { value: text });
-    ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.append(ta); ta.select();
+    ta.setAttribute('readonly', '');
+    Object.assign(ta.style, { position: 'fixed', top: '0', left: '0', opacity: '0', pointerEvents: 'none' });
+    document.body.append(ta); ta.focus(); ta.select();
     const ok = document.execCommand('copy'); ta.remove();
     if (!ok) throw new Error('copy failed');
   };
 
-  const copyButton = (b) => {
-    const btn = el('button', { type: 'button', className: 'btn', textContent: 'Copy SVG' });
-    btn.setAttribute('aria-label', 'Copy ' + b.name + ' SVG code');
-    btn.addEventListener('click', async () => {
-      try {
-        // Safari needs the clipboard write to start inside the click: hand it a promise.
-        const text = fetch(b.logo).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
-        if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
-          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]);
-        } else {
-          await copyText(await text);
-        }
-        btn.textContent = 'Copied'; btn.classList.add('done');
-        say(b.name + ' SVG copied to the clipboard');
-      } catch {
-        btn.textContent = 'Copy failed';
-        say('Could not copy the ' + b.name + ' SVG');
-      }
-      setTimeout(() => { btn.textContent = 'Copy SVG'; btn.classList.remove('done'); }, 1600);
-    });
-    return btn;
-  };
-
-  const downloadLink = (b, variant, label) => {
-    const v = b.variants[variant];
-    const a = el('a', { className: 'btn', href: v.url, textContent: label });
-    a.download = v.file.split('/').pop();
-    a.setAttribute('aria-label', 'Download ' + b.name + ' ' + variant + ' as ' + a.download);
-    return a;
+  const button = (icon, label, title) => {
+    const b = el('button', { type: 'button', className: 'icon-btn', title });
+    b.innerHTML = ICONS[icon] + '<span>' + label + '</span>';
+    return b;
   };
 
   const card = (b) => {
-    const img = el('img', { src: b.logo, alt: '', loading: 'lazy', width: 44, height: 44 });
-    const brand = el('a', { className: 'brand', href: '/logo/' + b.slug }, img, el('span', { textContent: b.name }));
-    const meta = el('div', { className: 'meta' });
-    const kind = b.match ?? 'exact';
-    meta.append(el('span', { className: 'badge ' + kind, textContent: LABELS[kind] ?? kind, title: 'match: ' + kind }));
-    if (b.score !== undefined && kind !== 'exact') {
-      const pct = Math.round(b.score * 100) + '%';
-      meta.append(el('span', { className: 'score', textContent: pct, title: 'score ' + b.score }));
+    const variants = ['icon', 'wordmark'].filter((v) => b.variants[v]);
+    let current = variants[0];
+    const img = el('img', { src: path(b.variants[current]), alt: '', loading: 'lazy' });
+    const brand = el('a', { className: 'brand', href: '/logo/' + b.slug }, el('div', { className: 'preview' }, img), el('span', { textContent: b.name }));
+    const node = el('div', { className: 'card' }, brand);
+
+    if (variants.length === 2) {
+      const seg = el('div', { className: 'seg', role: 'group' });
+      seg.setAttribute('aria-label', b.name + ' logo variant');
+      const opts = [['icon', 'Icon'], ['wordmark', 'Logo + name']].map(([v, label]) => {
+        const btn = el('button', { type: 'button', textContent: label });
+        btn.setAttribute('aria-pressed', String(v === current));
+        btn.addEventListener('click', () => {
+          current = v;
+          img.src = path(b.variants[v]);
+          opts.forEach((o) => o.setAttribute('aria-pressed', String(o === btn)));
+        });
+        return btn;
+      });
+      seg.append(...opts);
+      node.append(seg);
     }
-    const actions = el('div', { className: 'actions' }, copyButton(b));
-    const primary = b.variants.icon ? 'icon' : 'wordmark';
-    actions.append(downloadLink(b, primary, 'Download'));
-    if (primary === 'icon' && b.variants.wordmark) actions.append(downloadLink(b, 'wordmark', 'Wordmark'));
-    return el('div', { className: 'card' }, brand, meta, actions);
+
+    const copy = button('copy', 'Copy', 'Copy the SVG code');
+    copy.setAttribute('aria-label', 'Copy ' + b.name + ' SVG code');
+    copy.addEventListener('click', async () => {
+      try {
+        await copyText(await svgText(b.variants[current]));
+        copy.innerHTML = ICONS.check + '<span>Copied</span>'; copy.classList.add('done');
+        say(b.name + ' SVG copied to the clipboard');
+      } catch {
+        copy.innerHTML = ICONS.copy + '<span>Failed</span>';
+        say('Could not copy the ' + b.name + ' SVG');
+      }
+      setTimeout(() => { copy.innerHTML = ICONS.copy + '<span>Copy</span>'; copy.classList.remove('done'); }, 1500);
+    });
+
+    const dl = button('download', 'SVG', 'Download the SVG file');
+    dl.setAttribute('aria-label', 'Download ' + b.name + ' SVG');
+    dl.addEventListener('click', async () => {
+      const v = b.variants[current];
+      try {
+        // Blob URL: the download attribute is honoured whatever the logo's origin.
+        const url = URL.createObjectURL(new Blob([await svgText(v)], { type: 'image/svg+xml' }));
+        const a = el('a', { href: url, download: v.file.split('/').pop() });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        say('Could not download the ' + b.name + ' SVG');
+      }
+    });
+
+    node.append(el('div', { className: 'actions' }, copy, dl));
+    return node;
   };
 
   const run = async () => {
@@ -312,19 +335,18 @@ if (exact.ok) {
     if (!text) { out.replaceChildren(); status.textContent = ''; return; }
     let res, body;
     try {
-      res = await fetch('/search?limit=12&mode=' + mode.value + '&q=' + encodeURIComponent(text));
+      res = await fetch('/search?limit=12&q=' + encodeURIComponent(text));
       body = await res.json();
     } catch {
       if (id === seq) status.textContent = 'Search failed, check your connection.';
       return;
     }
     if (id !== seq) return;
-    const list = body.results ?? (body.result ? [body.result] : []);
+    const list = body.results ?? [];
     out.replaceChildren(...list.map(card));
-    status.textContent = res.ok ? (list.length ? list.length + ' result' + (list.length > 1 ? 's' : '') : 'No result.') : body.error.message;
+    status.textContent = res.ok ? (list.length ? '' : 'No result.') : body.error.message;
   };
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 150); });
-  mode.addEventListener('change', run);
   run();
 })();
 </script>

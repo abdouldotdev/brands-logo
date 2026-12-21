@@ -3,6 +3,9 @@
   "main": "src/index.js",
   "compatibility_date": "2026-03-01",
   "workers_dev": true,
+  // Canonical public URL, used for every absolute link. logos.abdoul.dev is a
+  // proxy in front of this Worker; the workers.dev URL keeps working.
+  "vars": { "PUBLIC_URL": "https://logos.abdoul.dev" },
   "assets": {
     // Built by `npm run build` from the upstream repository (gitignored).
     "directory": "./public",

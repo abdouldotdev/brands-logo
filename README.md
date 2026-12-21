@@ -23,19 +23,19 @@
 
 </div>
 
-## 🔎 Search API
+## 🔎 Logodex, the search API
 
-This fork adds a public HTTP API to search the collection and fetch any logo. It is free, needs no key, and has open CORS.
+This fork adds Logodex, a public HTTP API to search the collection and fetch any logo. It is free, needs no key, and has open CORS.
 
-- **Live API:** https://brands-logo-api.appbiz-studio.workers.dev
-- **Docs:** https://brands-logo-api.appbiz-studio.workers.dev/docs
-- **OpenAPI 3.1:** https://brands-logo-api.appbiz-studio.workers.dev/openapi.json
-- **MCP server:** https://brands-logo-api.appbiz-studio.workers.dev/mcp (`claude mcp add --transport http brands-logo https://brands-logo-api.appbiz-studio.workers.dev/mcp`)
+- **Live API:** https://logos.abdoul.dev
+- **Docs:** https://logos.abdoul.dev/docs
+- **OpenAPI 3.1:** https://logos.abdoul.dev/openapi.json
+- **MCP server:** https://logos.abdoul.dev/mcp (`claude mcp add --transport http logodex https://logos.abdoul.dev/mcp`)
 
 ```sh
-curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=gogle&limit=3'    # fuzzy, typo-tolerant
-curl 'https://brands-logo-api.appbiz-studio.workers.dev/search?q=GitHub&mode=exact'
-curl 'https://brands-logo-api.appbiz-studio.workers.dev/logo/github?variant=wordmark' # the SVG itself
+curl 'https://logos.abdoul.dev/search?q=gogle&limit=3'    # fuzzy, typo-tolerant
+curl 'https://logos.abdoul.dev/search?q=GitHub&mode=exact'
+curl 'https://logos.abdoul.dev/logo/github?variant=wordmark' # the SVG itself
 ```
 
 The code, the MCP setup for Claude, Cursor and VS Code, the build of the index and the deploy steps are in [`api/`](api/README.md).

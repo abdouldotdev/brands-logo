@@ -68,8 +68,8 @@ function serialize(brand, origin) {
 
 function doc(origin) {
   return {
-    name: "brands-logo-api",
-    description: "Search and serve brand logos (SVG) from github.com/rakibulism/brands-logo.",
+    name: "Logodex",
+    description: "Brand logo search API: search and serve brand logos (SVG) from github.com/rakibulism/brands-logo.",
     source: data.source,
     credits: {
       logos: "Rakibul Ism, https://github.com/rakibulism/brands-logo (https://rakibulism.space)",
@@ -99,7 +99,7 @@ function doc(origin) {
   };
 }
 
-async function serveLogo(request, env, url, slugParam) {
+async function serveLogo(request, env, url, base, slugParam) {
   let slug = decodeURIComponent(slugParam).replace(/\.svg$/i, "");
   let variant = url.searchParams.get("variant");
   if (variant && variant !== "icon" && variant !== "wordmark") {
@@ -122,7 +122,7 @@ async function serveLogo(request, env, url, slugParam) {
   }
   const path = `/logos/${file(brand, variant)}`;
   if (url.searchParams.get("redirect") === "1") {
-    return new Response(null, { status: 302, headers: { Location: new URL(path, url.origin).href, "Cache-Control": "public, max-age=3600", ...CORS } });
+    return new Response(null, { status: 302, headers: { Location: `${base}${path}`, "Cache-Control": "public, max-age=3600", ...CORS } });
   }
   return env.ASSETS.fetch(new Request(new URL(path, url.origin), { method: request.method, headers: request.headers }));
 }
@@ -132,9 +132,11 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const url = new URL(request.url);
     const origin = url.origin;
-    // Canonical URL shown in the docs and the OpenAPI servers list. API
-    // responses keep the request's origin, so every hostname stays usable.
-    const base = env.PUBLIC_URL || origin;
+    // Canonical public URL. Every absolute link (docs, OpenAPI servers, logo
+    // URLs in responses, redirects) is built from it, never from the Host
+    // header, so the API answers the same behind a proxy. Falls back to the
+    // request's origin when PUBLIC_URL is unset (local dev).
+    const base = (env.PUBLIC_URL || origin).replace(/\/+$/, "");
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (path === "/mcp") {
@@ -142,7 +144,7 @@ export default {
         request,
         {
           index,
-          serialize: (brand) => serialize(brand, origin),
+          serialize: (brand) => serialize(brand, base),
           svg: async (brand, variant) => {
             const res = await env.ASSETS.fetch(new Request(new URL(`/logos/${file(brand, variant)}`, origin)));
             if (!res.ok) throw new Error(`asset ${res.status}`);
@@ -160,7 +162,7 @@ export default {
     if (path === "/" || path === "/docs") {
       const wantsHtml = (request.headers.get("Accept") ?? "").includes("text/html");
       if (path === "/docs" || wantsHtml) {
-        return html(docsHtml(base, { source: data.source, brands: index.brands.length, files: data.source.files }), { Vary: "Accept" });
+        return html(docsHtml(base, { source: data.source, brands: index.brands.length, files: data.source.files }), { Vary: "Accept", "Cache-Control": "public, max-age=60, must-revalidate" });
       }
       return json(doc(base), 200, "public, max-age=3600", { Vary: "Accept" });
     }
@@ -175,7 +177,7 @@ export default {
       if (mode === "exact") {
         const brand = index.exact(q);
         if (!brand) return error(404, "brand_not_found", `No brand named exactly '${q}'.`);
-        return json({ query: q, mode, result: serialize(brand, origin) });
+        return json({ query: q, mode, result: serialize(brand, base) });
       }
       if (mode !== "fuzzy") return error(400, "invalid_mode", "mode must be 'fuzzy' or 'exact'.");
       const limit = intParam(url, "limit", 10, 1, MAX_LIMIT);
@@ -183,7 +185,7 @@ export default {
       const category = url.searchParams.get("category") || undefined;
       if (category && !index.categoryNames.has(category)) return error(400, "invalid_category", "Unknown category, see /categories.");
       const results = index.fuzzy(q, { limit, category }).map((r) => ({
-        ...serialize(r.brand, origin),
+        ...serialize(r.brand, base),
         score: r.score,
         match: r.match,
       }));
@@ -197,7 +199,7 @@ export default {
       const category = url.searchParams.get("category") || undefined;
       if (category && !index.categoryNames.has(category)) return error(400, "invalid_category", "Unknown category, see /categories.");
       const all = category ? index.brands.filter((b) => b.category === category) : index.brands;
-      const items = all.slice((page - 1) * perPage, page * perPage).map((b) => serialize(b, origin));
+      const items = all.slice((page - 1) * perPage, page * perPage).map((b) => serialize(b, base));
       return json({ page, per_page: perPage, total: all.length, pages: Math.ceil(all.length / perPage), items });
     }
 
@@ -208,7 +210,7 @@ export default {
     }
 
     const logo = path.match(/^\/logo\/([^/]+)$/);
-    if (logo) return serveLogo(request, env, url, logo[1]);
+    if (logo) return serveLogo(request, env, url, base, logo[1]);
 
     return error(404, "not_found", "Unknown route, see / for the list.");
   },
