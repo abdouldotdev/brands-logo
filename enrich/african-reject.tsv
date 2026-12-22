@@ -1,0 +1,21 @@
+# Candidates picked by fetch-african.mjs that are NOT the brand's logo, found by
+# eye on a contact sheet. merge.mjs drops them. Columns: name (the index name
+# when african-brands.tsv gives one), variant (or *), what the file really shows.
+Airtel Africa	icon	Chad flag from the country picker
+Kkiapay	icon	Twitter bird
+Julaya	icon	stock photo of a person
+Interswitch	icon	X (Twitter) logo
+Konga	icon	unidentified smiley, not the Konga mark
+Hubtel	icon	Pledge 1% badge
+Little	wordmark	"Little Mermaid" text
+Vendease	icon	marketing tile "dscvr frsh."
+ALX	*	Kia wordmark and X (Twitter) logo
+YouCan	icon	Meta logo
+CIH Bank	*	promotional banner and page screenshot
+MTN	wordmark	Bayobab (MTN subsidiary) wordmark
+Cell C	wordmark	includes a Kaizer Chiefs club badge
+Djezzy	wordmark	small play icon, not the wordmark
+Talabat	wordmark	"talabat mart" sub-brand
+Lesaka	wordmark	unrelated "Lesaka Where You Are" footprint logo
+Avito Maroc	icon	unidentified cube icon
+Stitch Money	wordmark	Wikimedia "Stitch & Ai" file, unrelated to the fintech

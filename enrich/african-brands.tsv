@@ -1,0 +1,206 @@
+# name	domain ("~" = check the brand exists there, take the logo from Wikimedia Commons)	country (HQ, ISO 3166)	sector	commons search term (optional)
+# 6th column (optional): name in the index, when the short name is already
+# another brand in the upstream collection (HBO Max, Atlassian Bamboo...).
+Wave	wave.com	SN	mobile-money	Wave Mobile Money logo
+Orange Money	~orange.ci/fr/orange-money.html	CI	mobile-money	Orange Money logo
+MTN MoMo	momo.mtn.com	ZA	mobile-money	MTN MoMo logo
+Moov Money	~moov-africa.ci	CI	mobile-money	Moov Money logo
+Moov Africa	moov-africa.bj	BJ	telco	Moov Africa logo
+Djamo	djamo.com	CI	fintech
+Jumia	group.jumia.com	NG	ecommerce	Jumia logo
+Paystack	paystack.com	NG	fintech	Paystack logo
+Flutterwave	flutterwave.com	NG	fintech	Flutterwave logo
+M-Pesa	~safaricom.co.ke	KE	mobile-money	M-PESA LOGO
+Safaricom	safaricom.co.ke	KE	telco	Safaricom logo
+Chipper Cash	chippercash.com	NG	fintech
+Kuda	kuda.com	NG	bank
+OPay	opayweb.com	NG	fintech
+PalmPay	palmpay.com	NG	fintech
+Moniepoint	moniepoint.com	NG	fintech
+Yango	yango.com	AE	mobility
+Gozem	gozem.co	TG	mobility
+Glovo	glovoapp.com	ES	delivery
+Expensya	expensya.com	TN	saas
+Yassir	yassir.com	DZ	mobility
+InstaDeep	instadeep.com	TN	ai
+Andela	andela.com	NG	tech
+Airtel Money	~airtel.africa	KE	mobile-money	Airtel Money logo
+Airtel Africa	airtel.africa	NG	telco	Airtel Africa logo
+Ecobank	ecobank.com	TG	bank	Ecobank logo
+Wizall Money	wizall.com	SN	mobile-money
+Yas	yas.sn	SN	telco
+Free Money	~yas.sn	SN	mobile-money	Free Money logo
+CinetPay	cinetpay.com	CI	fintech
+FedaPay	fedapay.com	BJ	fintech
+PayDunya	paydunya.com	SN	fintech
+Kkiapay	kkiapay.me	BJ	fintech
+HUB2	hub2.io	CI	fintech
+Julaya	julaya.co	CI	fintech
+Interswitch	interswitchgroup.com	NG	fintech	Interswitch logo
+Paga	mypaga.com	NG	fintech
+Carbon	getcarbon.co	NG	fintech		Carbon Nigeria
+FairMoney	fairmoney.io	NG	fintech
+PiggyVest	piggyvest.com	NG	fintech
+Cowrywise	cowrywise.com	NG	fintech
+Bamboo	investbamboo.com	NG	fintech		Bamboo Invest
+Risevest	risevest.com	NG	fintech
+Remita	remita.net	NG	fintech
+Konga	konga.com	NG	ecommerce
+Jiji	jiji.ng	NG	ecommerce
+Chowdeck	chowdeck.com	NG	delivery
+Gokada	gokada.ng	NG	delivery
+Kobo360	kobo360.com	NG	logistics
+LemFi	lemfi.com	NG	fintech
+Grey	grey.co	NG	fintech
+Eversend	eversend.co	UG	fintech
+Mono	mono.co	NG	fintech		Mono Africa
+Termii	termii.com	NG	tech
+Brass	trybrass.com	NG	fintech
+GTBank	gtbank.com	NG	bank	Guaranty Trust Bank logo
+Access Bank	accessbankplc.com	NG	bank	Access Bank logo
+Zenith Bank	zenithbank.com	NG	bank	Zenith Bank logo
+UBA	ubagroup.com	NG	bank	United Bank for Africa logo
+First Bank of Nigeria	firstbanknigeria.com	NG	bank	First Bank of Nigeria logo
+Sterling Bank	sterling.ng	NG	bank
+ALAT	alat.ng	NG	bank
+Glo	gloworld.com	NG	telco	Globacom logo
+9mobile	9mobile.com.ng	NG	telco	9mobile logo
+Boomplay	boomplay.com	NG	media
+Moove	moove.io	NG	mobility
+Max	max.ng	NG	mobility		MAX Nigeria
+Shuttlers	shuttlers.africa	NG	mobility
+Kwik Delivery	kwik.delivery	NG	delivery
+uLesson	ulesson.com	NG	edtech
+Helium Health	heliumhealth.com	NG	health
+Reliance Health	reliancehealth.com	NG	health
+Curacel	curacel.co	NG	insurtech
+Yellow Card	yellowcard.io	NG	crypto
+Busha	busha.co	NG	crypto
+Quidax	quidax.com	NG	crypto
+Vendease	vendease.com	NG	b2b
+Bumpa	getbumpa.com	NG	saas
+Sabi	sabi.am	NG	b2b
+TradeDepot	tradedepot.co	NG	b2b
+Omnibiz	omnibiz.africa	NG	b2b
+Semicolon	semicolon.africa	NG	edtech
+Decagon	decagonhq.com	NG	edtech
+AltSchool Africa	altschoolafrica.com	NG	edtech
+Hubtel	hubtel.com	GH	fintech
+Zeepay	myzeepay.com	GH	fintech
+ExpressPay	expresspaygh.com	GH	fintech
+Fido	fido.money	GH	fintech
+mPharma	mpharma.com	GH	health
+Farmerline	farmerline.co	GH	agritech
+Telecel Ghana	telecel.com.gh	GH	telco
+Sonatel	sonatel.sn	SN	telco	Sonatel logo
+Expresso Sénégal	expressotelecom.sn	SN	telco
+InTouch	intouchgroup.net	SN	fintech
+Paps	paps.sn	SN	delivery
+Orange	orange.com	FR	telco	Orange logo
+Sank Money	sankmoney.com	BF	mobile-money
+Coris Bank	coris.bank	BF	bank
+Celtiis	celtiis.bj	BJ	telco
+Togocom	togocom.tg	TG	telco
+Maviance	maviance.com	CM	fintech
+Camtel	camtel.cm	CM	telco
+Afriland First Bank	afrilandfirstbank.com	CM	bank
+Vodacom	vodacom.com	ZA	telco	Vodacom logo
+Rawbank	rawbank.com	CD	bank
+Equity Bank	equitygroupholdings.com	KE	bank	Equity Bank logo
+Irembo	irembo.gov.rw	RW	govtech
+Bank of Kigali	bk.rw	RW	bank
+KCB	kcbgroup.com	KE	bank	KCB Group logo
+Twiga	twiga.com	KE	b2b
+Copia	copia.co.ke	KE	ecommerce
+Cellulant	cellulant.io	KE	fintech
+Pesapal	pesapal.com	KE	fintech
+Kopo Kopo	kopokopo.co.ke	KE	fintech
+Tala	tala.co	KE	fintech
+Branch	branch.co	KE	fintech		Branch International
+Little	little.africa	KE	mobility
+Wasoko	wasoko.com	KE	b2b
+M-KOPA	m-kopa.com	KE	fintech
+BasiGo	basi-go.com	KE	mobility
+Lipa Later	lipalater.com	KE	fintech
+Africa's Talking	africastalking.com	KE	tech
+Ushahidi	ushahidi.com	KE	tech	Ushahidi logo
+Moringa School	moringaschool.com	KE	edtech
+Turaco	turaco.insure	KE	insurtech
+Pula	pula-advisors.com	KE	insurtech
+Lori Systems	lorisystems.com	KE	logistics
+Vodacom Tanzania	vodacom.co.tz	TZ	telco
+Selcom	selcom.net	TZ	fintech
+NALA	nala.com	TZ	fintech
+SafeBoda	safeboda.com	UG	mobility
+Ethio Telecom	ethiotelecom.et	ET	telco	Ethio telecom logo
+Telebirr	telebirr.et	ET	mobile-money
+Chapa	chapa.co	ET	fintech
+Kifiya	kifiya.com	ET	fintech
+Gebeya	gebeya.com	ET	tech
+Safaricom Ethiopia	safaricom.et	ET	telco
+ALX	alxafrica.com	KE	edtech
+Swvl	swvl.com	EG	mobility	Swvl logo
+Fawry	fawry.com	EG	fintech	Fawry logo
+Paymob	paymob.com	EG	fintech
+valU	valu.com.eg	EG	fintech
+Vezeeta	vezeeta.com	EG	health
+Breadfast	breadfast.com	EG	delivery
+MNT-Halan	mnt-halan.com	EG	fintech
+Instabug	instabug.com	EG	tech
+Telda	telda.app	EG	fintech
+Khazna	khazna.app	EG	fintech
+MaxAB	maxab.io	EG	b2b
+Thndr	thndr.app	EG	fintech
+WE	te.eg	EG	telco	Telecom Egypt logo
+Talabat	talabat.com	KW	delivery	Talabat logo
+inwi	inwi.ma	MA	telco	Inwi logo
+Maroc Telecom	iam.ma	MA	telco	Maroc Telecom logo
+Chari	chari.com	MA	b2b
+YouCan	youcan.shop	MA	ecommerce
+Avito Maroc	avito.ma	MA	ecommerce
+CIH Bank	cihbank.ma	MA	bank
+Attijariwafa Bank	attijariwafabank.com	MA	bank	Attijariwafa bank logo
+Tunisie Telecom	tunisietelecom.tn	TN	telco	Tunisie Telecom logo
+Ooredoo	ooredoo.tn	QA	telco	Ooredoo logo
+Flouci	flouci.com	TN	fintech
+Konnect	konnect.network	TN	fintech
+Djezzy	djezzy.dz	DZ	telco	Djezzy logo
+Mobilis	mobilis.dz	DZ	telco	Mobilis logo
+Heetch	heetch.com	FR	mobility
+MTN	mtn.com	ZA	telco	MTN Logo
+Cell C	cellc.co.za	ZA	telco	Cell C logo
+Telkom	telkom.co.za	ZA	telco	Telkom logo
+Takealot	takealot.com	ZA	ecommerce	Takealot logo
+Mr D	mrd.com	ZA	delivery
+Checkers Sixty60	~checkers.co.za	ZA	delivery	Sixty60 logo
+TymeBank	tymebank.co.za	ZA	bank
+Discovery Bank	discovery.co.za	ZA	bank
+Capitec	capitecbank.co.za	ZA	bank	Capitec Bank logo
+FNB	fnb.co.za	ZA	bank	First National Bank logo
+Absa	absa.co.za	ZA	bank	Absa Group logo
+Standard Bank	standardbank.co.za	ZA	bank	Standard Bank logo
+Nedbank	nedbank.co.za	ZA	bank	Nedbank logo
+Yoco	yoco.com	ZA	fintech
+Ozow	ozow.com	ZA	fintech
+Peach Payments	peachpayments.com	ZA	fintech
+PayFast	payfast.io	ZA	fintech
+Luno	luno.com	ZA	crypto
+VALR	valr.com	ZA	crypto
+Naspers	naspers.com	ZA	tech	Naspers logo
+Showmax	showmax.com	ZA	media	Showmax logo
+MultiChoice	multichoice.com	ZA	media	MultiChoice logo
+DStv	dstv.com	ZA	media	DStv logo
+Superbalist	superbalist.com	ZA	ecommerce
+Mukuru	mukuru.com	ZA	fintech
+Stitch	stitch.money	ZA	fintech		Stitch Money
+JUMO	jumo.world	ZA	fintech
+Lesaka	lesakatech.com	ZA	fintech
+EcoCash	ecocash.co.zw	ZW	mobile-money	EcoCash logo
+Econet	econet.co.zw	ZW	telco	Econet Wireless logo
+MTC Namibia	mtc.com.na	NA	telco
+Telma	telma.mg	MG	telco
+MVola	mvola.mg	MG	mobile-money
+Afreximbank	afreximbank.com	EG	bank	Afreximbank logo
+Kamtar	kamtar.ci	CI	logistics
+Orange Bank Africa	orangebank.africa	CI	bank
+

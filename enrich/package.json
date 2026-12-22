@@ -1,0 +1,25 @@
+{
+  "name": "logodex-enrich",
+  "private": true,
+  "type": "module",
+  "description": "Tooling that pulls extra brand logos from open collections and official brand sites into ../extra.",
+  "scripts": {
+    "collections": "node fetch-collections.mjs",
+    "african": "node fetch-african.mjs",
+    "merge": "node merge.mjs"
+  },
+  "dependencies": {
+    "@iconify-json/bxl": "^1.2.4",
+    "@iconify-json/cib": "^1.2.3",
+    "@iconify-json/cryptocurrency-color": "^1.2.4",
+    "@iconify-json/devicon": "^1.2.94",
+    "@iconify-json/fa6-brands": "^1.2.6",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/skill-icons": "^1.2.4",
+    "@iconify-json/streamline-logos": "^1.2.0",
+    "@iconify-json/token-branded": "^1.2.49",
+    "@resvg/resvg-js": "^2.6.2",
+    "simple-icons": "^16.41.0",
+    "svgo": "^4.1.0"
+  }
+}

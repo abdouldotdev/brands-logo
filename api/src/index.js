@@ -40,22 +40,36 @@ function intParam(url, name, fallback, min, max) {
   return Math.min(Math.max(n, min), max);
 }
 
+const VARIANTS = ["icon", "wordmark", "icon-dark", "wordmark-dark"];
+const UPSTREAM_SOURCE = { source: "rakibulism/brands-logo", licence: null, source_url: "https://github.com/rakibulism/brands-logo" };
+
+// icon: <slug>.svg, wordmark: <slug>-wordmark.svg, dark versions (extra
+// logos only): <slug>.dark.svg and <slug>-wordmark.dark.svg.
 function file(brand, variant) {
-  return `${brand.slug}${variant === "wordmark" ? "-wordmark" : ""}.svg`;
+  return `${brand.slug}${variant.startsWith("wordmark") ? "-wordmark" : ""}${variant.endsWith("-dark") ? ".dark" : ""}.svg`;
+}
+
+function jsdelivr(brand, variant, f) {
+  if (brand.extra[variant] && data.extra) return `https://cdn.jsdelivr.net/gh/${data.extra.repo}@${data.extra.commit}/${data.extra.path}/${f}`;
+  return `https://cdn.jsdelivr.net/gh/${data.source.repo}@${data.source.commit}/logos/${f}`;
 }
 
 function serialize(brand, origin) {
   const variants = {};
-  for (const v of ["icon", "wordmark"]) {
+  const m = brand.meta;
+  for (const v of VARIANTS) {
     if (!brand[v]) continue;
     const f = file(brand, v);
+    const prov = brand.extra[v] ? m?.variants?.[v] : null;
     variants[v] = {
       format: "svg",
       url: `${origin}/logos/${f}`,
       file: `logos/${f}`,
-      source: `https://cdn.jsdelivr.net/gh/${data.source.repo}@${data.source.commit}/logos/${f}`,
+      source: jsdelivr(brand, v, f),
+      ...(prov ? { provenance: prov } : {}),
     };
   }
+  const lead = m?.source ? m : UPSTREAM_SOURCE;
   return {
     name: brand.name,
     slug: brand.slug,
@@ -63,16 +77,21 @@ function serialize(brand, origin) {
     category_name: index.categoryNames.get(brand.category) ?? null,
     logo: (variants.icon ?? variants.wordmark).url,
     variants,
+    source: lead.source,
+    source_url: lead.source_url,
+    licence: lead.licence,
+    ...(m?.country ? { country: m.country, sector: m.sector, domain: m.domain } : {}),
   };
 }
 
 function doc(origin) {
   return {
     name: "Logodex",
-    description: "Brand logo search API: search and serve brand logos (SVG) from github.com/rakibulism/brands-logo.",
+    description: "Brand logo search API: search and serve brand logos (SVG) from github.com/rakibulism/brands-logo and open logo collections.",
     source: data.source,
     credits: {
       logos: "Rakibul Ism, https://github.com/rakibulism/brands-logo (https://rakibulism.space)",
+      ...(data.extra ? { extra_logos: Object.values(data.extra.sources).map((s) => (s.url ? `${s.name}, ${s.url}` : s.name)) } : {}),
       api: "Laforge Studio, https://laforgestudios.com",
     },
     brands: index.brands.length,
@@ -81,12 +100,12 @@ function doc(origin) {
     openapi: `${origin}/openapi.json`,
     code: CODE_URL,
     routes: {
-      "GET /search?q=<text>&mode=fuzzy|exact&limit=<1-50>&category=<key>":
+      "GET /search?q=<text>&mode=fuzzy|exact&limit=<1-50>&category=<key>&country=<ISO 3166 code>":
         "fuzzy (default): ranked matches with a score. exact: the one brand whose normalised name equals q, or 404.",
-      "GET /logo/<slug>?variant=icon|wordmark&redirect=1":
+      "GET /logo/<slug>?variant=icon|wordmark|icon-dark|wordmark-dark&redirect=1":
         "serves the SVG (icon by default, wordmark if no icon). redirect=1 answers 302 to the static file.",
       "GET /logos/<file>.svg": "static SVG file.",
-      "GET /brands?page=<n>&per_page=<1-500>&category=<key>": "paginated list, alphabetical.",
+      "GET /brands?page=<n>&per_page=<1-500>&category=<key>&country=<ISO 3166 code>": "paginated list, alphabetical.",
       "GET /categories": "category keys and names.",
       "GET /docs": "HTML documentation (also GET / from a browser).",
       "GET /openapi.json": "OpenAPI 3.1 spec.",
@@ -95,15 +114,15 @@ function doc(origin) {
     },
     examples: [`${origin}/search?q=gogle`, `${origin}/search?q=Microsoft&mode=exact`, `${origin}/logo/github?variant=wordmark`],
     notice:
-      "Logos are trademarks of their respective owners and are not covered by the repository's MIT licence. Check each brand's guidelines before use.",
+      "Logos are trademarks of their respective owners and are not covered by the repository's MIT licence. Each result's source and licence fields say where the file comes from and under which terms it is distributed; neither grants trademark rights. Check each brand's guidelines before use.",
   };
 }
 
 async function serveLogo(request, env, url, base, slugParam) {
   let slug = decodeURIComponent(slugParam).replace(/\.svg$/i, "");
   let variant = url.searchParams.get("variant");
-  if (variant && variant !== "icon" && variant !== "wordmark") {
-    return error(400, "invalid_variant", "variant must be 'icon' or 'wordmark'.");
+  if (variant && !VARIANTS.includes(variant)) {
+    return error(400, "invalid_variant", "variant must be 'icon', 'wordmark', 'icon-dark' or 'wordmark-dark'.");
   }
   if (slug.endsWith("-wordmark") && !index.bySlug.has(slug)) {
     slug = slug.slice(0, -"-wordmark".length);
@@ -117,7 +136,7 @@ async function serveLogo(request, env, url, base, slugParam) {
   variant ??= brand.icon ? "icon" : "wordmark";
   if (!brand[variant]) {
     return error(404, "variant_not_found", `'${brand.slug}' has no ${variant} logo.`, {
-      variants: ["icon", "wordmark"].filter((v) => brand[v]),
+      variants: VARIANTS.filter((v) => brand[v]),
     });
   }
   const path = `/logos/${file(brand, variant)}`;
@@ -184,7 +203,8 @@ export default {
       if (Number.isNaN(limit)) return error(400, "invalid_limit", "limit must be an integer.");
       const category = url.searchParams.get("category") || undefined;
       if (category && !index.categoryNames.has(category)) return error(400, "invalid_category", "Unknown category, see /categories.");
-      const results = index.fuzzy(q, { limit, category }).map((r) => ({
+      const country = url.searchParams.get("country")?.toUpperCase() || undefined;
+      const results = index.fuzzy(q, { limit, category, country }).map((r) => ({
         ...serialize(r.brand, base),
         score: r.score,
         match: r.match,
@@ -198,7 +218,8 @@ export default {
       if (Number.isNaN(page) || Number.isNaN(perPage)) return error(400, "invalid_pagination", "page and per_page must be integers.");
       const category = url.searchParams.get("category") || undefined;
       if (category && !index.categoryNames.has(category)) return error(400, "invalid_category", "Unknown category, see /categories.");
-      const all = category ? index.brands.filter((b) => b.category === category) : index.brands;
+      const country = url.searchParams.get("country")?.toUpperCase() || undefined;
+      const all = index.brands.filter((b) => (!category || b.category === category) && (!country || b.country === country));
       const items = all.slice((page - 1) * perPage, page * perPage).map((b) => serialize(b, base));
       return json({ page, per_page: perPage, total: all.length, pages: Math.ceil(all.length / perPage), items });
     }
