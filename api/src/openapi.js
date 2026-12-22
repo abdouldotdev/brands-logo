@@ -11,6 +11,13 @@ export function openapi(origin, source) {
     description: "Restrict to one category key (see /categories).",
     schema: { type: "string", examples: ["ai"] },
   };
+  const country = {
+    name: "country",
+    in: "query",
+    required: false,
+    description: "Restrict to brands tagged with this headquarters country (ISO 3166-1 alpha-2). Only the curated African set carries a country.",
+    schema: { type: "string", examples: ["SN"] },
+  };
 
   return {
     openapi: "3.1.0",
@@ -41,6 +48,7 @@ export function openapi(origin, source) {
             { name: "mode", in: "query", required: false, schema: { type: "string", enum: ["fuzzy", "exact"], default: "fuzzy" } },
             { name: "limit", in: "query", required: false, description: "Fuzzy mode only. Values above 50 are capped.", schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } },
             category,
+            country,
           ],
           responses: {
             200: {
@@ -64,7 +72,7 @@ export function openapi(origin, source) {
             "Serves the SVG. The slug is normalised, so /logo/GitHub works; a '-wordmark' suffix selects the wordmark. Unknown slugs get up to 5 suggestions.",
           parameters: [
             { name: "slug", in: "path", required: true, schema: { type: "string" }, examples: { github: { value: "github" } } },
-            { name: "variant", in: "query", required: false, description: "Defaults to icon, or wordmark when the brand has no icon.", schema: { type: "string", enum: ["icon", "wordmark"] } },
+            { name: "variant", in: "query", required: false, description: "Defaults to icon, or wordmark when the brand has no icon.", schema: { type: "string", enum: ["icon", "wordmark", "icon-dark", "wordmark-dark"] } },
             { name: "redirect", in: "query", required: false, description: "1 answers 302 to the static file instead of serving it.", schema: { type: "string", enum: ["1"] } },
           ],
           responses: {
@@ -95,6 +103,7 @@ export function openapi(origin, source) {
             { name: "page", in: "query", required: false, schema: { type: "integer", minimum: 1, default: 1 } },
             { name: "per_page", in: "query", required: false, description: "Values above 500 are capped.", schema: { type: "integer", minimum: 1, maximum: 500, default: 100 } },
             category,
+            country,
           ],
           responses: {
             200: { description: "One page of brands.", content: { "application/json": { schema: { $ref: "#/components/schemas/BrandPage" } } } },
@@ -139,22 +148,39 @@ export function openapi(origin, source) {
             url: { type: "string", format: "uri", description: "Served by this API." },
             file: { type: "string", examples: ["logos/github.svg"] },
             source: { type: "string", format: "uri", description: "Same file on jsDelivr, pinned to the indexed commit." },
+            provenance: { $ref: "#/components/schemas/Provenance" },
           },
         },
         Brand: {
           type: "object",
           required: ["name", "slug", "category", "logo", "variants"],
           properties: {
-            name: { type: "string", description: "Derived from the slug.", examples: ["Hugging Face"] },
+            name: { type: "string", description: "Brand name, or derived from the slug.", examples: ["Hugging Face"] },
             slug: { type: "string", examples: ["hugging-face"] },
             category: { type: "string", examples: ["ai"] },
             category_name: { type: ["string", "null"], examples: ["AI & Machine Learning"] },
             logo: { type: "string", format: "uri", description: "Icon URL, or wordmark when there is no icon." },
             variants: {
               type: "object",
-              properties: { icon: { $ref: "#/components/schemas/Variant" }, wordmark: { $ref: "#/components/schemas/Variant" } },
+              properties: {
+                icon: { $ref: "#/components/schemas/Variant" },
+                wordmark: { $ref: "#/components/schemas/Variant" },
+                "icon-dark": { $ref: "#/components/schemas/Variant" },
+                "wordmark-dark": { $ref: "#/components/schemas/Variant" },
+              },
             },
+            source: { type: "string", description: "Where the logo comes from (collection id, 'official-site' or 'wikimedia-commons').", examples: ["simple-icons"] },
+            source_url: { type: ["string", "null"], format: "uri" },
+            licence: { type: ["string", "null"], description: "Licence of the file (SPDX id when there is one). null: not stated per logo upstream. Never a trademark grant.", examples: ["CC0-1.0"] },
+            country: { type: "string", description: "Headquarters country, ISO 3166-1 alpha-2 (African set only).", examples: ["SN"] },
+            sector: { type: "string", examples: ["mobile-money"] },
+            domain: { type: "string", examples: ["wave.com"] },
           },
+        },
+        Provenance: {
+          type: "object",
+          description: "Present on variants added on top of the upstream collection.",
+          properties: { source: { type: "string" }, licence: { type: ["string", "null"] }, source_url: { type: ["string", "null"], format: "uri" } },
         },
         ScoredBrand: {
           allOf: [

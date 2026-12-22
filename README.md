@@ -47,6 +47,8 @@ curl 'https://logos.abdoul.dev/logo/github?variant=wordmark' # the SVG itself
 ```
 
 The code, the MCP setup for Claude, Cursor and VS Code, the build of the index and the deploy steps are in [`api/`](api/README.md).
+
+Logodex also serves logos added on top of this collection, from open sets (Simple Icons, svgl, gilbarbara/logos, Devicon...) and a curated set of African digital brands taken from their official sites or Wikimedia Commons. They live in [`extra/`](extra/meta.json), each with its source and licence; every API result has `source`, `source_url` and `licence` fields, and `country=SN` filters the African set. How they are gathered: [`enrich/`](enrich/README.md).
 Logos by [Rakibul Ism](https://github.com/rakibulism); API brought to you by [Laforge Studio](https://laforgestudios.com).
 
 ---

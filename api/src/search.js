@@ -62,10 +62,26 @@ export class BrandIndex {
     this.source = data.source;
     this.categories = data.categories;
     this.categoryNames = new Map(data.categories.map((c) => [c.key, c.name]));
-    this.brands = data.brands.map(([slug, category, flags]) => {
-      const name = displayName(slug);
+    // Rows: [slug, category, flags, meta?]. Flags: 1 icon, 2 wordmark,
+    // 4 icon-dark, 8 wordmark-dark, 16/32 icon/wordmark file from extra/.
+    this.brands = data.brands.map(([slug, category, flags, m]) => {
+      const meta = m === undefined ? null : data.meta[m];
+      const name = meta?.name ?? displayName(slug);
       const tokens = tokenize(slug);
-      return { slug, name, category, icon: (flags & 1) !== 0, wordmark: (flags & 2) !== 0, tokens, key: tokens.join("") };
+      return {
+        slug,
+        name,
+        category,
+        icon: (flags & 1) !== 0,
+        wordmark: (flags & 2) !== 0,
+        "icon-dark": (flags & 4) !== 0,
+        "wordmark-dark": (flags & 8) !== 0,
+        extra: { icon: (flags & 16) !== 0, wordmark: (flags & 32) !== 0, "icon-dark": true, "wordmark-dark": true },
+        meta,
+        country: meta?.country ?? null,
+        tokens,
+        key: tokens.join(""),
+      };
     });
     this.bySlug = new Map(this.brands.map((b) => [b.slug, b]));
     this.byKey = new Map();
@@ -89,7 +105,7 @@ export class BrandIndex {
   }
 
   // Fuzzy mode: ranked list, best first. Scores are in [0, 1].
-  fuzzy(query, { limit = 10, category } = {}) {
+  fuzzy(query, { limit = 10, category, country } = {}) {
     const qTokens = tokenize(query);
     const q = qTokens.join("");
     if (!q) return [];
@@ -98,6 +114,7 @@ export class BrandIndex {
 
     for (const b of this.brands) {
       if (category && b.category !== category) continue;
+      if (country && b.country !== country) continue;
       const hit = this.#score(b, q, qTokens, budget);
       if (hit) results.push({ brand: b, ...hit });
     }
